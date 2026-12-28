@@ -32,6 +32,20 @@
 Documentation consulted: Docker Compose, "Control startup and shutdown order";
 PostgreSQL Docker Official Image page; SQLAlchemy 2.1 PostgreSQL dialect.
 
+## 2026-12-29 (Day 3)
+
+| # | Decision | Reason |
+|---|---|---|
+| 20 | Generator built on Day 3; public-data ingestion moves to Day 4 | Owner's choice. The guide has the reverse order; neither depends on the other |
+| 21 | 40 shipments, not the guide's "at least 100" | Owner's choice; `--scale 3` gives 120 |
+| 22 | ReportLab 5.2.0 (BSD) with `invariant`; pypdf 7.4.2 (BSD) in tests | Small and repeatable. `fpdf2` also works but is LGPL |
+| 23 | Splits of 15, 10 and 15, each with every category once | 15 held out, as required |
+| 24 | Truth and pages come from the same formatted values | They cannot drift apart |
+| 25 | A separate test-only checker verifies labels | Catches a planter that changes nothing or too much; it is not the Day 7 engine |
+
+Sources consulted: ReportLab `Canvas` source (`invariant` argument) and PyPI
+metadata for ReportLab and pypdf.
+
 ## Open items
 
 - Day 7 lists only some checks; it must implement all eight categories.

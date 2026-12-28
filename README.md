@@ -3,8 +3,8 @@
 TradeGuard Intelligence: a portfolio project for evidence-backed review of trade
 documents, with a human making every decision.
 
-**Status:** Day 2 of 20. A database schema and an API with health checks. No
-document processing or models yet.
+**Status:** Day 3 of 20. A database schema, an API with health checks and a
+synthetic document generator. No document processing or models yet.
 
 All commands are Windows PowerShell, run from the repository root.
 
@@ -68,6 +68,17 @@ py -3.14 -m venv .venv                                  # first time only
 .\.venv\Scripts\python.exe -m pytest                    # database tests are skipped
 ```
 
+## Synthetic data
+
+After installing the development dependencies (above):
+
+```powershell
+.\.venv\Scripts\python.exe -m app.synthetic            # writes data\synthetic\v1
+.\.venv\Scripts\python.exe -m app.synthetic --force    # replace it
+```
+
+See [Synthetic data](docs/synthetic-data.md).
+
 ## Data model
 
 ```text
@@ -98,6 +109,7 @@ events or alter tables. Migrations log in as `tradeguard_owner`.
 
 - [Problem brief](docs/problem-brief.md)
 - [Discrepancy types](docs/discrepancy-types.md)
+- [Synthetic data](docs/synthetic-data.md)
 - [Architecture](docs/architecture.md)
 - [Decisions](docs/decisions.md)
 - [Progress](PROGRESS.md)

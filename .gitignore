@@ -16,6 +16,7 @@ dist/
 # Local data and model files
 data/raw/
 data/processed/
+data/synthetic/
 mlruns/
 models/*.joblib
 models/*.pkl

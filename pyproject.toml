@@ -18,7 +18,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["httpx2==2.18.2", "pytest==9.2.0", "ruff==0.17.8"]
+dev = [
+    "httpx2==2.18.2",
+    "pypdf==7.4.2",
+    "pytest==9.2.0",
+    "reportlab==5.2.0",
+    "ruff==0.17.8",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
