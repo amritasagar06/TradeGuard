@@ -23,3 +23,19 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python -m pytest
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Placeholder passwords are fine: this database is destroyed with the runner.
+      - run: cp .env.example .env
+      - name: Integration tests on a throwaway database
+        run: docker compose --profile test run --rm --build tests
+      - name: Start the whole stack
+        run: docker compose up --build -d --wait
+      - run: curl --fail http://127.0.0.1:8000/health
+      - run: curl --fail http://127.0.0.1:8000/ready
+      - if: always()
+        run: docker compose --profile test logs && docker compose --profile test down -v

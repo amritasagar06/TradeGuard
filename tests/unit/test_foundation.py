@@ -74,7 +74,13 @@ def test_env_example_can_be_committed() -> None:
     assert not is_ignored(".env.example")
 
 
-def test_env_example_has_no_secret_looking_names() -> None:
+def test_env_example_holds_only_placeholders_for_secrets() -> None:
     lines = (ROOT / ".env.example").read_text(encoding="utf-8").splitlines()
-    names = [line.split("=")[0] for line in lines if line and line[0] != "#"]
-    assert not [n for n in names if re.search("KEY|SECRET|TOKEN|PASSWORD", n)]
+    pairs = [line.split("=", 1) for line in lines if line and line[0] != "#"]
+    secrets = {
+        name: value
+        for name, value in pairs
+        if re.search("KEY|SECRET|TOKEN|PASSWORD", name)
+    }
+    assert secrets, "expected the database password placeholders"
+    assert set(secrets.values()) == {"change-me"}

@@ -1,0 +1,9 @@
+# Allow only what the image needs, so secrets cannot be copied in by accident.
+*
+!pyproject.toml
+!README.md
+!alembic.ini
+!app
+!migrations
+!tests
+**/__pycache__

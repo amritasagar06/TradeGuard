@@ -1,7 +1,7 @@
 # Architecture (planned)
 
-Only the repository foundation exists. Everything below is a design, not a
-working feature.
+Only the repository foundation, the database schema and the API health checks
+exist. The data flow below is a design, not a working feature.
 
 ## Data flow
 

@@ -1,0 +1,85 @@
+name: tradeguard
+
+x-db-server: &db-server
+  image: postgres:18
+  environment:
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+    DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?copy .env.example to .env first}
+    DB_APP_PASSWORD: ${DB_APP_PASSWORD:?copy .env.example to .env first}
+  healthcheck:
+    # -h forces TCP, which is closed while the first-run setup is still going.
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tradeguard"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  db:
+    <<: *db-server
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/compose/init:/docker-entrypoint-initdb.d:ro
+
+  migrate:
+    build:
+      context: .
+      target: runtime
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DB_HOST: db
+      DB_USER: tradeguard_owner
+      DB_PASSWORD: ${DB_OWNER_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DB_HOST: db
+      DB_USER: tradeguard_app
+      DB_PASSWORD: ${DB_APP_PASSWORD}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"
+      interval: 3s
+      timeout: 8s
+      retries: 10
+
+  # Test-only services. The database lives in memory and is thrown away.
+  db-test:
+    <<: *db-server
+    profiles: [test]
+    volumes:
+      - ./deploy/compose/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql
+
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: test
+    environment:
+      TEST_DB_HOST: db-test
+      TEST_DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
+      TEST_DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      TEST_DB_ALLOW_RESET: "yes"
+    depends_on:
+      db-test:
+        condition: service_healthy
+
+volumes:
+  pgdata:
