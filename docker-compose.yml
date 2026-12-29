@@ -41,6 +41,9 @@ services:
       DB_HOST: db
       DB_USER: tradeguard_app
       DB_PASSWORD: ${DB_APP_PASSWORD}
+      OMP_NUM_THREADS: "2"
+    volumes:
+      - uploads:/data/uploads
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -83,3 +86,4 @@ services:
 
 volumes:
   pgdata:
+  uploads:

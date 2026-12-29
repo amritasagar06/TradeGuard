@@ -26,16 +26,36 @@ jobs:
 
   database:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       # Placeholder passwords are fine: this database is destroyed with the runner.
       - run: cp .env.example .env
       - name: Integration tests on a throwaway database
         run: docker compose --profile test run --rm --build tests
+      - name: Parse generated documents with the real models
+        run: >
+          docker compose --profile test run --rm --no-deps -e RUN_PARSER_TESTS=1
+          tests pytest -m parser -p no:cacheprovider -v
       - name: Start the whole stack
         run: docker compose up --build -d --wait
       - run: curl --fail http://127.0.0.1:8000/health
       - run: curl --fail http://127.0.0.1:8000/ready
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Upload four generated documents to the running API
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m app.synthetic
+          docker compose exec -T api python -m app.documents.seed
+          id=$(python -c "import json; print(json.load(open('data/synthetic/v1/splits.json'))['train'][0])")
+          for type in purchase_order commercial_invoice packing_list bill_of_lading; do
+            curl --fail-with-body -sS \
+              -F "document_type=$type" \
+              -F "file=@data/synthetic/v1/inputs/train/$id/$type.pdf;type=application/pdf" \
+              "http://127.0.0.1:8000/shipments/$id/documents" | tee response.json
+            grep -q '"parser_status":"parsed"' response.json
+          done
       - if: always()
         run: docker compose --profile test logs && docker compose --profile test down -v

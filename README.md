@@ -3,14 +3,16 @@
 TradeGuard Intelligence: a portfolio project for evidence-backed review of trade
 documents, with a human making every decision.
 
-**Status:** Day 3 of 20. A database schema, an API with health checks and a
-synthetic document generator. No document processing or models yet.
+**Status:** Day 5 of the 20-day guide (the fourth working session). A database
+schema, synthetic documents, public-data ingestion, and PDF upload with local
+parsing. No field extraction, risk models or agent yet.
 
 All commands are Windows PowerShell, run from the repository root.
 
 ## First-time setup
 
-Docker Desktop must be running.
+Docker Desktop must be running. The first build downloads PyTorch and the Docling
+models, so it is large and slow; later builds reuse them.
 
 Create `.env` with a different random password on each line. This replaces any
 existing `.env`.
@@ -28,7 +30,7 @@ docker compose down                   # stop; data is kept
 
 | Command | Containers | Database data |
 |---|---|---|
-| `docker compose down` | removed | **kept** in the `tradeguard_pgdata` volume |
+| `docker compose down` | removed | **kept** in the `tradeguard_pgdata` and `tradeguard_uploads` volumes |
 | `docker compose down -v` | removed | **permanently deleted** |
 
 The passwords are applied only when the volume is first created. If you change
@@ -47,14 +49,33 @@ docker compose exec db psql -U postgres -d tradeguard -c "\dt"   # list tables
 database to answer and its schema to match the code, and returns 503 otherwise.
 API documentation is at <http://127.0.0.1:8000/docs>.
 
+## Upload documents
+
+With the stack running and the synthetic data generated (below):
+
+```powershell
+docker compose exec api python -m app.documents.seed
+$id = (Get-Content data\synthetic\v1\splits.json -Raw | ConvertFrom-Json).train[0]
+foreach ($type in "purchase_order","commercial_invoice","packing_list","bill_of_lading") {
+  curl.exe -sS -F "document_type=$type" -F "file=@data\synthetic\v1\inputs\train\$id\$type.pdf;type=application/pdf" "http://127.0.0.1:8000/shipments/$id/documents"
+  ""
+}
+```
+
+Each response should show `"parser_status":"parsed"`. Running it again returns
+`document_exists`. See [Document intake](docs/document-intake.md).
+
 ## Tests
 
 Database tests, against a temporary database held in memory:
 
 ```powershell
 docker compose --profile test run --rm --build tests
+docker compose --profile test run --rm --no-deps -e RUN_PARSER_TESTS=1 tests pytest -m parser -p no:cacheprovider -v
 docker compose --profile test down     # remove the test database
 ```
+
+The second command runs the real Docling models on generated documents.
 
 Note that `--profile test down` also stops the main stack, keeping its data.
 
@@ -78,6 +99,14 @@ After installing the development dependencies (above):
 ```
 
 See [Synthetic data](docs/synthetic-data.md).
+
+## Public trade data
+
+```powershell
+.\.venv\Scripts\python.exe -m app.ingestion
+```
+
+See [Public trade data](docs/public-data.md).
 
 ## Data model
 
@@ -110,6 +139,8 @@ events or alter tables. Migrations log in as `tradeguard_owner`.
 - [Problem brief](docs/problem-brief.md)
 - [Discrepancy types](docs/discrepancy-types.md)
 - [Synthetic data](docs/synthetic-data.md)
+- [Document intake](docs/document-intake.md)
+- [Public trade data](docs/public-data.md)
 - [Architecture](docs/architecture.md)
 - [Decisions](docs/decisions.md)
 - [Progress](PROGRESS.md)

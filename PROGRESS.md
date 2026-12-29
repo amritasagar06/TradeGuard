@@ -1,5 +1,46 @@
 # Progress
 
+Days are numbered as in the guide from this entry on.
+
+## Guide Day 5: upload and parsing (passing on owner's Docker, awaiting CI, 2026-12-29)
+
+Built: `app/documents/`, the upload endpoint, a request size limit, migration
+0002, a shipment seed command, tests, Docker and CI changes.
+
+| Where | Result |
+|---|---|
+| Linux development workspace, Python 3.14.6, PostgreSQL 16 | 113 passed, 12 parser tests skipped; full pipeline run with stand-in models |
+| Owner's Windows, Python 3.14.11 | Ruff passed; 80 tests passed, 41 skipped (before the last two fixes) |
+| Owner's Docker, first real-model run | 12 parser tests and 4 uploads failed: `rtree` missing |
+| Owner's Docker, after adding `convert-core` | 29 integration tests and 4 uploads passed; 8 of 12 parser tests passed |
+| Owner's Docker, with the completeness check | 29 integration tests, 12 parser tests and 4 uploads passed |
+| GitHub Actions | not yet run |
+
+The 4 parser failures: three compact layouts lost everything below the heading,
+and one classic invoice hit the 60-second limit. The `SHP-0002` records uploaded
+before the completeness check were cleared by resetting the local database.
+
+In the final parser run, 11 documents used Docling's result and one classic
+invoice used the PDF's text layer.
+
+## Guide Day 3: public-data ingestion (real run passed, 2026-12-29)
+
+Built: `app/ingestion/`, tests and `docs/public-data.md`. Owner's real run
+accepted 4828 rows (68 series, 2021-01 to 2026-11) with nothing rejected. Commit
+`data/manifests/`. The value unit still needs confirming on the dataset page.
+
+## Carried over
+
+- CI run #6 on commit `90a1639` passed (owner's report), and `day-3` is merged
+  into `main`. This replaces the "not yet run" notes below.
+- Guide Day 4 asks for at least 100 shipments; the owner generated 120 with
+  `--scale 3`. The 40-shipment set stays the working set.
+
+### Next day prerequisites (guide Day 6, structured extraction)
+
+- CI green on `day-4`.
+- Ollama installed, and enough free RAM for a small local model.
+
 ## Day 3: synthetic shipments and PDFs (2026-12-29)
 
 Built: `app/synthetic/`, 40 seeded shipments with 160 PDFs, ground truth,
@@ -26,7 +67,7 @@ Files: `app/synthetic/`, `tests/unit/test_synthetic.py`,
 - Day 3 passing on Windows and in CI.
 - A public trade-data source chosen, with its licence or terms checked.
 
-## Day 2: data model and PostgreSQL (awaiting CI, 2026-12-28)
+## Day 2: data model and PostgreSQL (CI covered by run #6, 2026-12-28)
 
 Built: six tables and the first migration, two database roles, data-access
 functions, `/health` and `/ready`, Docker Compose stack and tests.

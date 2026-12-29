@@ -24,7 +24,9 @@ The folder is not committed to Git. Anyone can regenerate it.
 | validation | 2 | 8, one per category | 10 |
 | test (held out) | 7 | 8, one per category | 15 |
 
-`--scale 3` multiplies every number by three.
+`--scale 3` multiplies every number by three, giving 120 shipments, which meets
+the guide's "at least 100". The default stays at 40 (decision 21). Changing the
+scale changes which shipment IDs are held out, so decide before any tuning.
 
 ## Held-out shipments
 

@@ -32,6 +32,15 @@ DOCUMENT_TYPES = (
     "bill_of_lading",
 )
 PARSER_STATUSES = ("pending", "parsed", "failed")
+PARSER_ERRORS = (
+    "encrypted_pdf",
+    "corrupt_pdf",
+    "too_many_pages",
+    "no_text",
+    "incomplete",
+    "parser_error",
+    "storage_error",
+)
 EXTRACTION_STATUSES = ("extracted", "missing", "needs_review")
 FINDING_CATEGORIES = (
     "quantity",
@@ -97,13 +106,20 @@ class Shipment(Base):
 
 
 class Document(Base):
-    """Details of one file belonging to a shipment. The file is not stored here."""
+    """Details of one file belonging to a shipment. The file itself is on disk."""
 
     __tablename__ = "documents"
     __table_args__ = (
         one_of("document_type", DOCUMENT_TYPES),
         one_of("parser_status", PARSER_STATUSES),
         CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256_format"),
+        one_of("parser_error", PARSER_ERRORS),
+        CheckConstraint(
+            "parser_error IS NULL OR parser_status = 'failed'",
+            name="error_only_when_failed",
+        ),
+        CheckConstraint("size_bytes > 0", name="size_bytes_positive"),
+        CheckConstraint("page_count >= 0", name="page_count_positive"),
         # Assumption A3 in the problem brief: one document of each type.
         UniqueConstraint("shipment_id", "document_type"),
     )
@@ -116,6 +132,10 @@ class Document(Base):
     original_filename: Mapped[str]
     sha256: Mapped[str]
     parser_status: Mapped[str] = mapped_column(server_default="pending")
+    size_bytes: Mapped[int | None]
+    page_count: Mapped[int | None]
+    parser_error: Mapped[str | None]
+    parser_version: Mapped[str | None]
     created_at: Mapped[datetime] = created_now()
     updated_at: Mapped[datetime] = updated_now()
 

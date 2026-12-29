@@ -1,7 +1,8 @@
 # Architecture (planned)
 
-Only the repository foundation, the database schema and the API health checks
-exist. The data flow below is a design, not a working feature.
+Built so far: the database schema, synthetic documents, public-data ingestion,
+and upload, validation and parsing. Everything after "Parse" in the flow below is
+still a design.
 
 ## Data flow
 

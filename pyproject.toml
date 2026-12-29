@@ -13,11 +13,20 @@ dependencies = [
     "fastapi==0.169.1",
     "psycopg[binary]==3.3.11",
     "pydantic-settings==2.16.4",
+    "pypdfium2==5.16.1",
+    "python-multipart==0.0.37",
     "sqlalchemy==2.1.10",
     "uvicorn==0.58.0",
 ]
 
 [project.optional-dependencies]
+# Large (it brings PyTorch), so only the Docker image and real parsing need it.
+parser = [
+    "docling-slim[format-pdf,models-local,convert-core]==2.159.2",
+    # The table model imports cv2, which the slim package does not bring.
+    # "headless" needs no desktop graphics libraries.
+    "opencv-python-headless==5.1.0.95",
+]
 dev = [
     "httpx2==2.18.2",
     "pypdf==7.4.2",
@@ -39,4 +48,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
-markers = ["integration: needs the throwaway PostgreSQL test database"]
+markers = [
+    "integration: needs the throwaway PostgreSQL test database",
+    "parser: runs real Docling models; set RUN_PARSER_TESTS=1",
+]

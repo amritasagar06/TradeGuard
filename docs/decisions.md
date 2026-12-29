@@ -46,6 +46,29 @@ PostgreSQL Docker Official Image page; SQLAlchemy 2.1 PostgreSQL dialect.
 Sources consulted: ReportLab `Canvas` source (`invariant` argument) and PyPI
 metadata for ReportLab and pypdf.
 
+## 2026-12-29 (guide Days 3 and 5)
+
+| # | Decision | Reason |
+|---|---|---|
+| 26 | SingStat monthly trade from data.gov.sg, not UN Comtrade | Clear open licence that permits redistribution, no key |
+| 27 | Standard-library `csv` for ingestion, not Pandas | 68 source rows; Pandas arrives with feature work |
+| 28 | Processed trade data stays in files, not PostgreSQL | Nothing reads it until Day 8 |
+| 29 | `docling-slim[format-pdf,models-local,convert-core]` 2.159.2 as the `parser` extra | No OCR or office formats; unit tests run without PyTorch |
+| 37 | Pin `opencv-python-headless` 5.1.0.95 | The table model imports `cv2`; the slim package omits it |
+| 38 | Add the `convert-core` extra | Layout post-processing needs `rtree`; the first real parser run failed without it |
+| 30 | CPU PyTorch and models baked into the Docker image | No GPU download, and parsing works offline |
+| 31 | Parse inside the API process, one document at a time | Simple and memory bounded; a worker process would isolate crashes better |
+| 32 | PDFium pre-check before Docling | Fast, specific reasons for encrypted, damaged and image-only files |
+| 33 | OCR off | All project documents have a text layer |
+| 34 | A partial parse counts as failed (replaced by 39) | A missing line item must not look like a complete document |
+| 35 | Failed uploads may be replaced; parsed ones may not | Allows retry without silently changing evidence |
+| 36 | Request size is limited before the form is parsed | FastAPI reads the whole body before the endpoint runs |
+| 39 | If Docling times out or loses words the PDF holds, keep the PDF's own text and mark `text_source` | Real models returned only the heading for three compact layouts and timed out on one; a lost line item must never look complete |
+
+Sources consulted: Docling installation, advanced options and FAQ pages;
+docling-slim on PyPI; the installed Docling 2.159.2 signatures; FastAPI "Request
+Files"; data.gov.sg download API guide and Open Data Licence.
+
 ## Open items
 
 - Day 7 lists only some checks; it must implement all eight categories.
